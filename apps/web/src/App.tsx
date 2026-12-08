@@ -48,6 +48,7 @@ import { ConfigurarPix } from "./pages/admin/Pagamentos/ConfigurarPix";
 import { Gateways } from "./pages/admin/Gateways";
 import { AdminFAQ } from "./pages/admin/AdminFAQ";
 import { AdminAnalytics } from "./pages/admin/AdminAnalytics";
+import { AdminMonitoring } from "./pages/admin/AdminMonitoring";
 
 const theme = createTheme({
   palette: {
@@ -249,6 +250,7 @@ function App() {
                   />
                   <Route path="/admin/faq" element={<AdminFAQ />} />
                   <Route path="/admin/analytics" element={<AdminAnalytics />} />
+                  <Route path="/admin/monitoramento" element={<AdminMonitoring />} />
                 </Route>
 
                 {/* Rotas de Escola */}
