@@ -1,4 +1,5 @@
 export * from "./types/aluno";
+export * from "./legal";
 
 export type UserRole = "admin" | "escola" | "aluno";
 
@@ -27,6 +28,9 @@ export interface IUser {
   taxId?: string;
   /** Guardado para reaproveitar no próximo boleto. */
   enderecoCobranca?: IEnderecoCobranca;
+  legalTermsVersion?: string;
+  legalPrivacyVersion?: string;
+  legalAcceptedAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
 }

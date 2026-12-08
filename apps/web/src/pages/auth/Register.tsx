@@ -10,11 +10,15 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  FormControlLabel,
+  Checkbox,
+  Link,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useToast } from "../../store/useToast";
 import { useAuth } from "../../hooks/useAuth";
+import { LEGAL_DOCUMENT_VERSION } from "@gsimulados/shared";
 
 export function RegisterPage() {
   const { showToast } = useToast();
@@ -25,6 +29,9 @@ export function RegisterPage() {
     password: "",
     role: "aluno",
     escolaId: "",
+    acceptedTerms: false,
+    acceptedPrivacy: false,
+    legalVersion: LEGAL_DOCUMENT_VERSION,
   });
   const [schools, setSchools] = useState<{ _id: string; nomeEscola: string }[]>(
     []
@@ -137,6 +144,39 @@ export function RegisterPage() {
               </Select>
             </FormControl>
           )}
+
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={formData.acceptedTerms}
+                onChange={(e) =>
+                  setFormData({ ...formData, acceptedTerms: e.target.checked })
+                }
+                required
+              />
+            }
+            label={
+              <span>
+                Li e aceito os <Link href="/termos">Termos de Uso</Link>.
+              </span>
+            }
+          />
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={formData.acceptedPrivacy}
+                onChange={(e) =>
+                  setFormData({ ...formData, acceptedPrivacy: e.target.checked })
+                }
+                required
+              />
+            }
+            label={
+              <span>
+                Li e aceito a <Link href="/privacidade">Política de Privacidade</Link>.
+              </span>
+            }
+          />
 
           <Button
             type="submit"

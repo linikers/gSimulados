@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LEGAL_DOCUMENT_VERSION } from "@gsimulados/shared";
 
 const email = z
   .string({ required_error: "Informe o e-mail" })
@@ -26,6 +27,15 @@ export const registerSchema = z
     // Admin nunca vem do cadastro público: o enum barra antes do controller.
     role: z.enum(["aluno", "escola"]).optional().default("aluno"),
     escolaId: z.string().trim().optional(),
+    acceptedTerms: z.literal(true, {
+      errorMap: () => ({ message: "Aceite os Termos de Uso" }),
+    }),
+    acceptedPrivacy: z.literal(true, {
+      errorMap: () => ({ message: "Aceite a Política de Privacidade" }),
+    }),
+    legalVersion: z.literal(LEGAL_DOCUMENT_VERSION, {
+      errorMap: () => ({ message: "Versão dos documentos legais inválida" }),
+    }),
   })
   .passthrough();
 
