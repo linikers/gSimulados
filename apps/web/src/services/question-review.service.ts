@@ -7,9 +7,12 @@ export interface IQuestionReview {
   respostaCorreta: string;
   tipoQuestao: "multipla_escolha" | "alternativa" | "somatoria";
   temGabarito: boolean;
+  temImagem?: boolean;
+  imagemUrl?: string;
+  imagemBbox?: { x: number; y: number; w: number; h: number };
+  imagemRevisaoPendente?: boolean;
   materia: string;
   assunto: string;
-  imagemUrl?: string;
   dificuldade: "facil" | "medio" | "dificil";
   origem: {
     vestibular: string;
