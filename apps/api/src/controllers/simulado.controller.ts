@@ -46,7 +46,15 @@ export class SimuladoController {
       const semQuestoes = /Nenhuma questão encontrada/.test(
         error?.message ?? "",
       );
-      res.status(semQuestoes ? 404 : 500).json({ error: error.message });
+      res.status(semQuestoes ? 404 : 500).json({
+        error: error.message,
+        ...(semQuestoes
+          ? {
+              vestibular: req.body?.vestibular || null,
+              conteudoDisponivel: false,
+            }
+          : {}),
+      });
     }
   }
 
