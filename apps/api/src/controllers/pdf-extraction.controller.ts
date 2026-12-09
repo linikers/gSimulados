@@ -7,6 +7,7 @@ import { Question } from "../models/Question";
 import { GeminiAuditService } from "../services/gemini-audit.service";
 import { AuditLog } from "../models/AuditLog";
 import { publicarPaginasDoPdf } from "../services/question-image.service";
+import { precisaRevisaoImagem } from "../services/image-bbox.service";
 
 
 export class PdfExtractionController {
@@ -112,6 +113,7 @@ export class PdfExtractionController {
           temImagem: q.temImagem,
           imagemBbox: q.imagemBbox,
           imagemDescricao: q.descricaoFigura,
+          imagemRevisaoPendente: Boolean(q.temImagem && !q.imagemBbox),
           confidence: extractionResult.confidence,
           status: "pending",
         });
@@ -140,6 +142,19 @@ export class PdfExtractionController {
           q.imagemAltura = pagina.altura;
           await q.save();
         }
+      }
+
+      // Uma questão com figura só pode ser aprovada quando a página foi
+      // publicada e o recorte passou pela validação básica. Se a IA não
+      // conseguiu delimitar a figura ou o upload falhou, a página inteira
+      // continua disponível para revisão, mas a aprovação fica bloqueada.
+      for (const q of totalQuestions) {
+        q.imagemRevisaoPendente = precisaRevisaoImagem({
+          temImagem: q.temImagem,
+          imagemUrl: q.imagemUrl,
+          imagemBbox: q.imagemBbox,
+        });
+        await q.save();
       }
 
       // Atualizar PDF
@@ -197,6 +212,29 @@ export class PdfExtractionController {
         return res.status(404).json({ error: "Questão não encontrada" });
       }
 
+      const usarPaginaInteira = editedData.usarPaginaInteira === true;
+      if (!extracted.imagemUrl && extracted.temImagem) {
+        return res.status(422).json({
+          code: "IMAGE_UPLOAD_REQUIRED",
+          error:
+            "A questão tem figura, mas a página não foi publicada. Reprocesse o PDF antes de aprovar.",
+        });
+      }
+
+      if (
+        precisaRevisaoImagem({
+          temImagem: extracted.temImagem,
+          imagemUrl: extracted.imagemUrl,
+          imagemBbox: extracted.imagemBbox,
+        }) && !usarPaginaInteira
+      ) {
+        return res.status(422).json({
+          code: "IMAGE_REVIEW_REQUIRED",
+          error:
+            "Revise o recorte ou marque a aprovação usando a página inteira.",
+        });
+      }
+
       // 1. Criar a questão real
       const pdfSource = extracted.pdfSourceId as any;
 
@@ -220,7 +258,7 @@ export class PdfExtractionController {
         tags: editedData.tags || [],
         temImagem: extracted.temImagem,
         imagemUrl: extracted.imagemUrl,
-        imagemBbox: extracted.imagemBbox,
+        imagemBbox: usarPaginaInteira ? undefined : extracted.imagemBbox,
         imagemLargura: extracted.imagemLargura,
         imagemAltura: extracted.imagemAltura,
         imagemDescricao: editedData.imagemDescricao || extracted.imagemDescricao,

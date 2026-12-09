@@ -27,6 +27,8 @@ export interface IExtractedQuestion extends Document {
   /** Região da figura dentro da página, em fração (0 a 1). */
   imagemBbox?: { x: number; y: number; w: number; h: number };
   imagemDescricao?: string;
+  /** Indica que a página/recorte precisa de conferência humana antes da aprovação. */
+  imagemRevisaoPendente?: boolean;
   /** Dimensões (px) da imagem da página, para recortar a figura sem distorção. */
   imagemLargura?: number;
   imagemAltura?: number;
@@ -77,6 +79,7 @@ const ExtractedQuestionSchema: Schema = new Schema(
     imagemPublicId: { type: String },
     imagemBbox: { x: Number, y: Number, w: Number, h: Number },
     imagemDescricao: { type: String },
+    imagemRevisaoPendente: { type: Boolean, default: false },
     imagemLargura: { type: Number },
     imagemAltura: { type: Number },
     temFormula: { type: Boolean, default: false },
