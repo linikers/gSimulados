@@ -74,6 +74,12 @@ export function Footer() {
               <Link sx={linkStyle} onClick={() => navigate("/faq")}>
                 FAQ
               </Link>
+              <Link sx={linkStyle} onClick={() => navigate("/privacidade")}>
+                Política de Privacidade
+              </Link>
+              <Link sx={linkStyle} onClick={() => navigate("/termos")}>
+                Termos de Uso
+              </Link>
             </Box>
           </Box>
 

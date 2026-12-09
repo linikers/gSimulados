@@ -14,7 +14,15 @@ export class AuthService {
   }
 
   static async register(data: any, userAgent?: string) {
-    const { email, password, role, ...rest } = data;
+    const {
+      email,
+      password,
+      role,
+      acceptedTerms,
+      acceptedPrivacy,
+      legalVersion,
+      ...rest
+    } = data;
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -22,7 +30,15 @@ export class AuthService {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const baseData = { email, password: hashedPassword, role, ...rest };
+    const baseData = {
+      email,
+      password: hashedPassword,
+      role,
+      ...rest,
+      legalTermsVersion: acceptedTerms ? legalVersion : undefined,
+      legalPrivacyVersion: acceptedPrivacy ? legalVersion : undefined,
+      legalAcceptedAt: acceptedTerms && acceptedPrivacy ? new Date() : undefined,
+    };
 
     let user;
     if (role === "escola") {

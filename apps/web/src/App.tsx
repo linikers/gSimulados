@@ -48,6 +48,8 @@ import { ConfigurarPix } from "./pages/admin/Pagamentos/ConfigurarPix";
 import { Gateways } from "./pages/admin/Gateways";
 import { AdminFAQ } from "./pages/admin/AdminFAQ";
 import { AdminAnalytics } from "./pages/admin/AdminAnalytics";
+import { Privacidade } from "./pages/public/Privacidade";
+import { TermosUso } from "./pages/public/TermosUso";
 
 const theme = createTheme({
   palette: {
@@ -152,6 +154,8 @@ function App() {
               />
               <Route path="/aprovacoes" element={<Aprovacoes />} />
               <Route path="/faq" element={<FAQ />} />
+              <Route path="/privacidade" element={<Privacidade />} />
+              <Route path="/termos" element={<TermosUso />} />
               <Route path="/planos" element={<Planos />} />
               <Route path="/simulados" element={<SimuladosPublico />} />
               <Route path="*" element={<NotFound />} />
