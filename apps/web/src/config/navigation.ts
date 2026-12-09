@@ -4,6 +4,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import SettingsIcon from "@mui/icons-material/Settings";
 import BarChartIcon from "@mui/icons-material/BarChart";
+import MonitorHeartIcon from "@mui/icons-material/MonitorHeart";
 import QuizIcon from "@mui/icons-material/Quiz";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
@@ -73,6 +74,11 @@ export const navigationConfig: NavigationConfig = {
     { title: "FAQ", path: "/admin/faq", icon: HelpOutlineIcon },
     { title: "Configurações", path: "/admin/config", icon: SettingsIcon },
     { title: "Analytics", path: "/admin/analytics", icon: BarChartIcon },
+    {
+      title: "Monitoramento",
+      path: "/admin/monitoramento",
+      icon: MonitorHeartIcon,
+    },
   ],
   escola: [
     { title: "Dashboard", path: "/dashboard", icon: DashboardIcon },
