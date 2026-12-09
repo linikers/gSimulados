@@ -9,6 +9,7 @@
 
 const findByIdMock = jest.fn();
 const renovarMock = jest.fn();
+const assinaturaVigenteMock = jest.fn();
 const userUpdateMock = jest.fn();
 
 jest.mock("../../models/Pagamento", () => ({
@@ -29,6 +30,7 @@ jest.mock("../../services/assinatura.service", () => ({
     escolaPagante: jest.fn(),
     descontoDoAluno: jest.fn(),
     valorComDesconto: jest.fn(),
+    assinaturaVigente: (...a: unknown[]) => assinaturaVigenteMock(...a),
     renovar: (...a: unknown[]) => renovarMock(...a),
   },
 }));
@@ -78,6 +80,7 @@ const req = { params: { id: "p1" }, userId: "admin1" } as any;
 beforeEach(() => {
   jest.clearAllMocks();
   renovarMock.mockResolvedValue({ cicloFim: new Date("2026-12-11") });
+  assinaturaVigenteMock.mockResolvedValue({ cicloFim: new Date("2026-12-11") });
   userUpdateMock.mockResolvedValue(null);
 });
 
@@ -154,7 +157,24 @@ describe("PagamentosController.confirmar", () => {
     expect(renovarMock).not.toHaveBeenCalled();
   });
 
-  it("pagamento já pago devolve 200 sem renovar de novo", async () => {
+  it("repara pagamento pago que ficou sem assinatura vigente", async () => {
+    assinaturaVigenteMock.mockResolvedValue(null);
+    findByIdMock.mockResolvedValue(pagamento({ status: "pago" }));
+    const res = resMock();
+
+    await PagamentosController.confirmar(req, res);
+
+    expect(renovarMock).toHaveBeenCalledWith({
+      usuarioId: "u1",
+      plano: "individual_mensal",
+    });
+    expect(userUpdateMock).toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({ reparado: true }),
+    );
+  });
+
+  it("pagamento já pago com assinatura vigente não renova de novo", async () => {
     findByIdMock.mockResolvedValue(pagamento({ status: "pago" }));
     const res = resMock();
 

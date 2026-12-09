@@ -9,7 +9,7 @@ import mongoose, { Schema, Document } from "mongoose";
  */
 export interface IEventoWebhook extends Document {
   chave: string;
-  origem: "pagbank" | "manual";
+  origem: "pagbank" | "mercadopago" | "manual";
   payload: unknown;
   recebidoEm: Date;
 }
@@ -17,7 +17,11 @@ export interface IEventoWebhook extends Document {
 const EventoWebhookSchema: Schema = new Schema(
   {
     chave: { type: String, required: true, unique: true },
-    origem: { type: String, enum: ["pagbank", "manual"], default: "pagbank" },
+    origem: {
+      type: String,
+      enum: ["pagbank", "mercadopago", "manual"],
+      default: "pagbank",
+    },
     payload: { type: Schema.Types.Mixed },
   },
   { timestamps: { createdAt: "recebidoEm", updatedAt: false } },
