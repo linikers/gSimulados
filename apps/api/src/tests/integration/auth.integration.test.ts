@@ -1,6 +1,7 @@
 import request from "supertest";
 import { app } from "../../app";
 import { User } from "../../models/User";
+import { LEGAL_DOCUMENT_VERSION } from "@gsimulados/shared";
 
 describe("Auth Endpoints", () => {
   const userData = {
@@ -8,6 +9,9 @@ describe("Auth Endpoints", () => {
     email: "test@example.com",
     password: "password123",
     role: "aluno",
+    acceptedTerms: true,
+    acceptedPrivacy: true,
+    legalVersion: LEGAL_DOCUMENT_VERSION,
   };
 
   it("should register a new user", async () => {

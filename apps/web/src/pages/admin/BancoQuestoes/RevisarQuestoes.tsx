@@ -34,6 +34,10 @@ export function RevisarQuestoes() {
   const [questoes, setQuestoes] = useState<IQuestionReview[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const questao = questoes[currentIndex];
+  const imagemPrecisaRevisao = Boolean(
+    questao?.temImagem &&
+      (!questao.imagemUrl || !questao.imagemBbox || questao.imagemRevisaoPendente),
+  );
 
   // Estados para Auditoria IA
   const [auditDialogOpen, setAuditDialogOpen] = useState(false);
@@ -66,7 +70,10 @@ export function RevisarQuestoes() {
   };
   const handleApprove = async () => {
     if (!questao) return;
-    await QuestionReviewService.approve(questao._id, questao);
+    await QuestionReviewService.approve(questao._id, {
+      ...questao,
+      usarPaginaInteira: imagemPrecisaRevisao && Boolean(questao.imagemUrl),
+    });
     loadNext();
   };
   const handleReject = async () => {
@@ -138,7 +145,7 @@ export function RevisarQuestoes() {
                 variant="outlined"
               />
             </Stack>
-            {/* Exibir imagem se existir */}
+            {/* Exibir página publicada quando existir; bbox é validado no backend. */}
             {questao.imagemUrl && (
               <Box sx={{ mb: 2 }}>
                 <img
@@ -147,6 +154,16 @@ export function RevisarQuestoes() {
                   style={{ maxWidth: "100%" }}
                 />
               </Box>
+            )}
+            {questao.temImagem && !questao.imagemUrl && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                Esta questão depende de uma figura, mas a página não foi publicada. Corrija a extração antes de aprovar.
+              </Alert>
+            )}
+            {questao.temImagem && questao.imagemUrl && imagemPrecisaRevisao && (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                O recorte precisa de revisão. A página inteira está disponível acima; se ela contiver a figura completa, use “Aprovar página inteira”.
+              </Alert>
             )}
             <TextField
               label="Enunciado"
@@ -309,8 +326,13 @@ export function RevisarQuestoes() {
             <Button color="info" onClick={handleAudit} variant="outlined">
               Auditar com IA 🤖
             </Button>
-            <Button color="success" onClick={handleApprove}>
-              Aprovar
+            <Button
+              color="success"
+              onClick={handleApprove}
+              disabled={!questao.imagemUrl && imagemPrecisaRevisao}
+              title={imagemPrecisaRevisao ? "Aprovar usando a página inteira" : undefined}
+            >
+              {imagemPrecisaRevisao ? "Aprovar página inteira" : "Aprovar"}
             </Button>
           </CardActions>
         </Card>

@@ -1,4 +1,5 @@
 import { gerarConteudoGemini } from "./gemini/gemini-client.service";
+import { normalizarImagemBbox } from "./image-bbox.service";
 
 export interface QuestaoExtraida {
   numeroQuestao?: number;
@@ -57,7 +58,8 @@ REGRAS DE EXTRAÇÃO:
    "conforme a figura/gráfico/tabela abaixo" => SEMPRE true.
 8. "imagemBbox": SOMENTE quando temImagem=true. É a região da figura na página,
    em FRAÇÃO da página (0 a 1): x,y = canto superior esquerdo; w,h = largura/altura.
-   Seja preciso — a região deve conter a figura inteira, e nada além dela.
+   Inclua uma margem pequena para não cortar a figura. Se não conseguir localizar a
+   figura com segurança, OMITA imagemBbox: a página inteira será mostrada para revisão.
 9. "descricaoFigura": descrição curta do que a figura mostra.
 
 FORMATO DE RETORNO (JSON APENAS):
@@ -151,7 +153,15 @@ FORMATO DE RETORNO (JSON APENAS):
     );
   }
 
-  return { questoes: semDuplicatas, confidence: 85 };
+  const normalizadas = semDuplicatas.map((questao) => ({
+    ...questao,
+    temImagem: Boolean(questao.temImagem),
+    imagemBbox: questao.temImagem
+      ? normalizarImagemBbox(questao.imagemBbox)
+      : undefined,
+  }));
+
+  return { questoes: normalizadas, confidence: 85 };
 }
 
 /** Tamanho do conteúdo da questão — usado para escolher a versão mais completa. */

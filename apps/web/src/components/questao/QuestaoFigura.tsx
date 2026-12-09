@@ -31,7 +31,20 @@ export function QuestaoFigura({
   descricao,
 }: QuestaoFiguraProps) {
   const podeRecortar =
-    !!bbox && !!larguraPagina && !!alturaPagina && bbox.w > 0 && bbox.h > 0;
+    !!bbox &&
+    !!larguraPagina &&
+    !!alturaPagina &&
+    Number.isFinite(bbox.x) &&
+    Number.isFinite(bbox.y) &&
+    Number.isFinite(bbox.w) &&
+    Number.isFinite(bbox.h) &&
+    bbox.x >= 0 &&
+    bbox.y >= 0 &&
+    bbox.w > 0 &&
+    bbox.h > 0 &&
+    bbox.x + bbox.w <= 1 &&
+    bbox.y + bbox.h <= 1 &&
+    bbox.w * bbox.h >= 0.01;
 
   if (podeRecortar) {
     const L = larguraPagina as number;

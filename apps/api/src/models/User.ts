@@ -23,6 +23,9 @@ const UserSchema = new Schema<IUserDocument>(
     taxId: { type: String },
     /** Endereço do pagador (reaproveitado no boleto). */
     enderecoCobranca: { type: Schema.Types.Mixed },
+    legalTermsVersion: { type: String },
+    legalPrivacyVersion: { type: String },
+    legalAcceptedAt: { type: Date },
   },
   { discriminatorKey: "role", timestamps: true },
 );
