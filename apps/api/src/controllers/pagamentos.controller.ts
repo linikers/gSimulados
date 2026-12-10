@@ -495,6 +495,16 @@ export class PagamentosController {
           status: pedido.status === "pago" ? "pago" : "pendente",
         });
 
+        if (pedido.status === "pago") {
+          pagamento.pagoEm = new Date();
+          await pagamento.save();
+          await AssinaturaService.renovar({
+            usuarioId: String(usuario._id),
+            plano: planoEscolhido.codigo,
+            agora: pagamento.pagoEm,
+          });
+        }
+
         return res.status(201).json({
           pagamento,
           valorFinal,
@@ -572,7 +582,29 @@ export class PagamentosController {
         return res.status(404).json({ error: "Pagamento não encontrado" });
       }
       if (pagamento.status === "pago") {
-        return res.json(pagamento);
+        const assinaturaAtiva = await AssinaturaService.assinaturaVigente(
+          String(pagamento.usuario),
+        );
+        if (assinaturaAtiva) {
+          return res.json(pagamento);
+        }
+
+        // Pagamento pago sem assinatura é um estado recuperável: pode ter
+        // acontecido uma queda entre `pagamento.save()` e `renovar()`. Não
+        // retornar cedo aqui, senão o admin nunca consegue reparar o acesso.
+        const assinaturaReparada = await AssinaturaService.renovar({
+          usuarioId: String(pagamento.usuario),
+          plano: pagamento.plano,
+        });
+        await User.findByIdAndUpdate(pagamento.usuario, {
+          plano: pagamento.plano,
+          planoExpiraEm: assinaturaReparada.cicloFim,
+        });
+        return res.json({
+          pagamento,
+          assinaturaAte: assinaturaReparada.cicloFim,
+          reparado: true,
+        });
       }
 
       // Só o PIX manual (chave estática conferida no extrato) pode ser
