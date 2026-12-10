@@ -9,9 +9,9 @@ primary_region = "gru"
   force_https = true
   auto_stop_machines = true
   auto_start_machines = true
-  # Mantém 1 máquina quente: com min_machines_running = 0 toda primeira
-  # requisição pagava cold start e podia retornar 502.
-  min_machines_running = 1
+  # Piloto temporariamente desligado para zerar o custo base do Fly.
+  # Reativar 1 máquina quente antes de vender novamente, após validar /ready.
+  min_machines_running = 0
   processes = ["app"]
 
 # Health check: só recebe tráfego quando /health responde 200.
