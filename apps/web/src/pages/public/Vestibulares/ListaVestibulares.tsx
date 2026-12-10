@@ -101,6 +101,17 @@ export function ListaVestibulares() {
                       variant="outlined"
                     />
                   )}
+
+                  <Chip
+                    label={
+                      vestibular.conteudoDisponivel
+                        ? `${vestibular.questoesCount} questões aprovadas`
+                        : "Conteúdo em preparação"
+                    }
+                    size="small"
+                    color={vestibular.conteudoDisponivel ? "success" : "warning"}
+                    variant="outlined"
+                  />
                 </Stack>
 
                 {vestibular.proximaProva?.data && (

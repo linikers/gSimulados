@@ -22,6 +22,7 @@ export class VestibularesController {
         vestibulares.map((v) => ({
           ...v.toObject(),
           questoesCount: porCodigo.get(v.codigo.toLowerCase()) ?? 0,
+          conteudoDisponivel: (porCodigo.get(v.codigo.toLowerCase()) ?? 0) > 0,
         })),
       );
     } catch (error: any) {
@@ -38,7 +39,14 @@ export class VestibularesController {
       if (!vestibular) {
         return res.status(404).json({ error: "Vestibular não encontrado" });
       }
-      res.json(vestibular);
+      const questoesCount = await Question.countDocuments({
+        "origem.vestibular": vestibular.codigo.toLowerCase(),
+      });
+      res.json({
+        ...vestibular.toObject(),
+        questoesCount,
+        conteudoDisponivel: questoesCount > 0,
+      });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
