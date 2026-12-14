@@ -23,7 +23,9 @@ export function authMiddleware(
   const [, token] = authorization.split(" ");
 
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET);
+    const decoded = jwt.verify(token, env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
     const { id, role } = decoded as TokenPayload;
 
     req.userId = id;

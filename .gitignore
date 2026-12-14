@@ -30,6 +30,8 @@ dist-ssr
 *.env
 .env.*
 !.env.example
+!apps/**/.env.example
+!.env.fly.example
 service-account.json
 apps/api/service-account.json
 names_new.json
